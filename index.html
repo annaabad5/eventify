@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Eventify — Presentación · Marketing Digital 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+<style>
+  :root{
+    --ink:#0D1117; --card:#14181F; --card2:#171c25; --line:#232b38;
+    --white:#F5F5F7; --mute:#8A8F99; --dim:#5b616c;
+    --pink:#FF4D6F; --pinkSoft:rgba(255,77,111,.12); --cyan:#67E8F9;
+    --mono:'JetBrains Mono',monospace; --sans:'Inter',sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:#05070a; }
+  deck-stage:not(:defined){ visibility:hidden; }
+  deck-stage{ --stage-w:1920px; --stage-h:1080px; }
+
+  section{ background:var(--ink); }
+  .slide{
+    position:relative; width:1920px; height:1080px; overflow:hidden;
+    background:var(--ink); color:var(--white);
+    font-family:var(--sans); padding:96px 120px 132px;
+    display:flex; flex-direction:column;
+  }
+  .slide--center{ justify-content:center; }
+
+  /* chrome */
+  .mark{ position:absolute; top:54px; left:120px; display:inline-flex; align-items:center; gap:11px;
+    font-weight:800; letter-spacing:-.03em; font-size:30px; color:var(--white); z-index:5; }
+  .mark .dot{ width:13px; height:13px; border-radius:50%; background:var(--pink); }
+  .snum{ position:absolute; top:60px; right:120px; font-family:var(--mono); font-size:19px;
+    letter-spacing:.16em; color:var(--mute); z-index:5; white-space:nowrap; }
+  .foot{ position:absolute; left:120px; right:120px; bottom:48px; display:flex;
+    justify-content:space-between; align-items:center; font-family:var(--mono);
+    font-size:16px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim);
+    border-top:1px solid var(--line); padding-top:22px; z-index:5; }
+  .foot span{ white-space:nowrap; }
+
+  /* type */
+  .kick{ font-family:var(--mono); font-size:24px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--pink); font-weight:600; }
+  .h1{ font-weight:900; font-size:150px; line-height:.88; letter-spacing:-.045em; }
+  .h2{ font-weight:850; font-size:92px; line-height:.95; letter-spacing:-.035em; }
+  .h3{ font-weight:800; font-size:60px; line-height:.98; letter-spacing:-.03em; }
+  .lead{ font-size:33px; line-height:1.4; color:var(--mute); font-weight:450; letter-spacing:-.01em; }
+  .pink{ color:var(--pink); } .cyan{ color:var(--cyan); } .mute{ color:var(--mute); }
+  .strike{ position:relative; color:var(--dim); }
+  .strike::after{ content:""; position:absolute; left:-2%; top:52%; width:104%; height:10px;
+    background:var(--pink); border-radius:3px; transform:rotate(-4deg); box-shadow:0 0 24px var(--pink); }
+
+  /* primitives */
+  .panel{ background:var(--card); border:1px solid var(--line); border-radius:24px; }
+  .chip{ display:inline-flex; align-items:center; gap:10px; padding:14px 24px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card); font-family:var(--mono); font-size:24px;
+    letter-spacing:.04em; color:var(--white); white-space:nowrap; }
+  .chip .d{ width:9px; height:9px; border-radius:50%; background:var(--pink); }
+  .num{ font-family:var(--mono); font-size:22px; letter-spacing:.1em; color:var(--pink); }
+
+  /* KPI cue chips (woven into strategy slides) */
+  .kpibar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .kpibar .lbl{ font-family:var(--mono); font-size:17px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .kp{ font-family:var(--mono); font-size:18px; padding:8px 16px; border-radius:999px;
+    border:1px solid rgba(103,232,249,.35); background:rgba(103,232,249,.07); color:var(--cyan); white-space:nowrap; }
+
+  /* creative slots */
+  .creative{ position:relative; overflow:hidden; border-radius:26px; border:1px solid var(--line);
+    background:var(--card); box-shadow:0 26px 64px rgba(0,0,0,.55); flex:none; }
+  .shot{ display:flex; flex-direction:column; align-items:center; gap:18px; }
+  .shot figcaption{ font-family:var(--mono); font-size:17px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--mute); text-align:center; line-height:1.4; }
+  .shot figcaption b{ color:var(--white); font-weight:700; }
+
+  .anim{ }
+
+  /* marquee */
+  .marquee{ position:absolute; left:0; right:0; height:66px; background:var(--pink); color:#fff;
+    display:flex; align-items:center; overflow:hidden; font-family:var(--mono); font-weight:600;
+    letter-spacing:.08em; text-transform:uppercase; font-size:24px; }
+  .marquee .track{ display:flex; gap:46px; white-space:nowrap; padding-left:40px;
+    animation:scroll 26s linear infinite; }
+  .marquee .track span{ display:inline-flex; align-items:center; gap:20px; }
+  @media (prefers-reduced-motion: reduce){ .marquee .track{ animation:none; } }
+  @keyframes scroll{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+  .glow{ position:absolute; border-radius:50%; filter:blur(180px); pointer-events:none; z-index:0; }
+
+  /* ===== survey charts ===== */
+  .stat{ padding:30px 36px; display:flex; flex-direction:column; gap:6px; }
+  .statn{ font-weight:900; font-size:84px; letter-spacing:-.04em; line-height:.9; color:var(--pink); }
+  .statl{ font-size:24px; line-height:1.3; color:var(--white); font-weight:500; }
+  .chart{ padding:30px 36px; }
+  .chart-t{ font-family:var(--mono); font-size:19px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--mute); margin-bottom:22px; }
+  .bar{ display:grid; grid-template-columns:248px 1fr 64px; align-items:center; gap:18px; margin:15px 0; }
+  .bar .bl{ font-size:21px; font-weight:500; color:var(--white); letter-spacing:-.01em; }
+  .bar .bt{ height:18px; background:var(--ink); border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+  .bar .bt i{ display:block; height:100%; width:var(--w); background:linear-gradient(90deg,#FF4D6F,#ff7d97); border-radius:999px; }
+  .bar .bv{ font-family:var(--mono); font-size:22px; color:var(--pink); text-align:right; font-weight:700; }
+  .bar.cy .bt i{ background:linear-gradient(90deg,#67E8F9,#3fb6c9); }
+  .bar.cy .bv{ color:var(--cyan); }
+
+  /* ===== FODA ===== */
+  .foda{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:22px; flex:1; }
+  .foda .q{ padding:34px 38px; display:flex; flex-direction:column; }
+  .foda .qh{ font-family:var(--mono); font-size:21px; letter-spacing:.1em; text-transform:uppercase;
+    display:flex; align-items:center; gap:12px; }
+  .foda .qh .d{ width:11px; height:11px; border-radius:50%; }
+  .foda ul{ margin:18px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; }
+  .foda li{ font-size:23px; line-height:1.32; color:var(--white); padding-left:26px; position:relative; }
+  .foda li::before{ content:""; position:absolute; left:0; top:13px; width:9px; height:9px; border-radius:2px; background:var(--mute); }
+
+  /* ===== benchmark positioning map ===== */
+  .map{ position:relative; width:100%; aspect-ratio:1/.82; background:var(--card);
+    border:1px solid var(--line); border-radius:24px; overflow:hidden; }
+  .map .zone{ position:absolute; top:0; right:0; width:50%; height:50%; background:var(--pinkSoft);
+    border-left:1px dashed rgba(255,77,111,.4); border-bottom:1px dashed rgba(255,77,111,.4); }
+  .map .zlbl{ position:absolute; top:22px; right:28px; font-family:var(--mono); font-size:17px;
+    letter-spacing:.1em; text-transform:uppercase; color:rgba(255,77,111,.8); text-align:right; }
+  .map .axx{ position:absolute; bottom:18px; left:50%; transform:translateX(-50%); font-family:var(--mono);
+    font-size:17px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+  .map .axy{ position:absolute; left:20px; top:50%; transform:translateY(-50%) rotate(-90deg); transform-origin:center;
+    font-family:var(--mono); font-size:17px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
+  .pt{ position:absolute; transform:translate(-50%,50%); display:flex; flex-direction:column; align-items:center; gap:10px; z-index:2; }
+  .pt .o{ width:24px; height:24px; border-radius:50%; background:var(--mute); border:3px solid var(--ink); }
+  .pt .pl{ font-family:var(--mono); font-size:18px; color:var(--mute); white-space:nowrap; }
+  .pt.win .o{ width:44px; height:44px; background:var(--pink); border-color:rgba(255,77,111,.25);
+    box-shadow:0 0 34px var(--pink); }
+  .pt.win .pl{ font-family:var(--sans); font-weight:800; font-size:24px; color:var(--white); letter-spacing:-.02em; }
+
+  /* ===== browser frame (web embed) ===== */
+  .browser{ border-radius:18px; overflow:hidden; border:1px solid var(--line);
+    box-shadow:0 30px 70px rgba(0,0,0,.55); background:#0e0e1a; }
+  .bbar{ height:52px; display:flex; align-items:center; gap:10px; padding:0 20px;
+    background:var(--card2); border-bottom:1px solid var(--line); }
+  .bdot{ width:13px; height:13px; border-radius:50%; }
+  .burl{ margin-left:16px; flex:1; max-width:380px; background:var(--ink); border:1px solid var(--line);
+    border-radius:999px; padding:8px 20px; font-family:var(--mono); font-size:17px; color:var(--mute); }
+  .bframe{ display:block; width:100%; border:0; background:#080810; }
+
+  /* ===== video phone ===== */
+  .vphone{ aspect-ratio:9/16; border-radius:26px; overflow:hidden; border:1px solid var(--line);
+    box-shadow:0 26px 64px rgba(0,0,0,.55); background:#000; flex:none; }
+  .vphone video{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* tags */
+  .tag{ display:inline-flex; align-items:center; padding:11px 18px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card2); font-family:var(--mono);
+    font-size:18px; letter-spacing:.02em; color:var(--white); }
+
+  /* hide page chrome: footer line/description + top-right slide number */
+  .foot{ display:none !important; }
+  .snum{ display:none !important; }
+
+  /* ===== benchmark comparison table ===== */
+  .cmp{ width:100%; border-collapse:collapse; table-layout:fixed; margin-top:44px; }
+  .cmp th, .cmp td{ padding:26px 20px; border-bottom:1px solid var(--line); text-align:center; vertical-align:middle; }
+  .cmp thead th{ font-family:var(--sans); font-weight:800; font-size:31px; letter-spacing:-.02em; color:var(--white); }
+  .cmp thead th .role{ display:block; font-family:var(--mono); font-weight:500; font-size:15px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-top:9px; }
+  .cmp tbody th{ text-align:left; font-weight:500; font-size:25px; color:var(--white); letter-spacing:-.01em; width:36%; }
+  .cmp .me{ background:var(--pinkSoft); border-left:1px solid rgba(255,77,111,.4); border-right:1px solid rgba(255,77,111,.4); }
+  .cmp thead .me{ color:var(--pink); border-top:1px solid rgba(255,77,111,.4); }
+  .cmp thead .me .role{ color:var(--pink); opacity:.65; }
+  .cmp tbody tr:last-child .me{ border-bottom:1px solid rgba(255,77,111,.4); }
+  .yes{ color:var(--pink); font-size:40px; font-weight:700; line-height:1; text-shadow:0 0 22px rgba(255,77,111,.55); }
+  .ok{ color:var(--white); font-size:32px; font-weight:600; line-height:1; }
+  .par{ color:var(--mute); font-size:30px; line-height:1; }
+  .non{ color:var(--dim); font-size:34px; line-height:1; }
+  .legend{ display:flex; gap:34px; margin-top:30px; font-family:var(--mono); font-size:18px;
+    letter-spacing:.04em; color:var(--mute); }
+  .legend b{ font-weight:700; }
+
+  /* ===== influencers ===== */
+  .infgrp{ margin-top:26px; }
+  .infh{ display:flex; align-items:baseline; gap:16px; margin-bottom:16px; }
+  .infh .t{ font-weight:850; font-size:34px; letter-spacing:-.025em; color:var(--white); }
+  .infh .s{ font-family:var(--mono); font-size:17px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+  .infrow{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .infc{ display:flex; align-items:stretch; background:var(--card); border:1px solid var(--line);
+    border-radius:20px; overflow:hidden; }
+  .infc .ph{ width:152px; flex:none; background:var(--card2); }
+  .infc .ph img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .infc .meta{ padding:24px 26px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .infc .nm{ font-weight:800; font-size:30px; letter-spacing:-.02em; line-height:1; }
+  .infc .rl{ display:inline-flex; align-items:center; gap:10px; font-family:var(--mono);
+    font-size:17px; letter-spacing:.02em; color:var(--mute); }
+  .infc .rl .dt{ width:10px; height:10px; border-radius:50%; flex:none; }
+
+  /* ===== objetivos ===== */
+  .obj{ display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1; margin-top:40px; }
+  .obj .col{ padding:54px 56px; display:flex; flex-direction:column; justify-content:center; }
+  .obj .ch{ display:flex; align-items:baseline; gap:18px; }
+  .obj .ch .n{ font-family:var(--mono); font-size:20px; letter-spacing:.12em; text-transform:uppercase; }
+  .obj .ch .h{ font-weight:850; font-size:50px; letter-spacing:-.03em; }
+  .obj ul{ margin:30px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:20px; }
+  .obj li{ font-size:26px; line-height:1.32; color:var(--white); padding-left:34px; position:relative; letter-spacing:-.01em; }
+  .obj li::before{ content:""; position:absolute; left:0; top:11px; width:13px; height:13px; border-radius:3px; }
+  .obj .short li::before{ background:var(--cyan); }
+  .obj .long li::before{ background:var(--pink); }
+  .obj li b{ font-weight:700; }
+
+  /* ===== streaming · YouTube page ===== */
+  .yt{ width:100%; border-radius:14px; overflow:hidden; border:1px solid #272727;
+    background:#0f0f0f; box-shadow:0 28px 64px rgba(0,0,0,.55); }
+  .ytbar{ display:flex; align-items:center; gap:24px; padding:13px 22px; background:#0f0f0f; border-bottom:1px solid #222; }
+  .ytbrand{ display:flex; align-items:center; gap:7px; color:#fff; font-weight:800; font-size:23px; letter-spacing:-.04em; }
+  .ytplay{ width:31px; height:22px; background:#ff0033; border-radius:6px; position:relative; flex:none; }
+  .ytplay::after{ content:""; position:absolute; top:50%; left:53%; transform:translate(-50%,-50%);
+    border-left:9px solid #fff; border-top:5.5px solid transparent; border-bottom:5.5px solid transparent; }
+  .ytsearch{ flex:1; max-width:440px; display:flex; align-items:center; justify-content:space-between;
+    background:#121212; border:1px solid #303030; border-radius:999px; padding:10px 22px; color:#9a9a9a; font-size:18px; }
+  .ytsearch .mag{ width:16px; height:16px; border:2px solid #9a9a9a; border-radius:50%; position:relative; flex:none; }
+  .ytsearch .mag::after{ content:""; position:absolute; right:-5px; bottom:-4px; width:7px; height:2px; background:#9a9a9a; transform:rotate(45deg); }
+  .ytplayer{ position:relative; aspect-ratio:16/9; background:#000; overflow:hidden; }
+  .ytplayer > img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .ytmeta{ padding:16px 22px 18px; }
+  .yttitle{ font-size:23px; font-weight:700; color:#f1f1f1; line-height:1.2; letter-spacing:-.01em; }
+  .ytchanrow{ display:flex; align-items:center; gap:14px; margin-top:15px; }
+  .ytava{ width:46px; height:46px; border-radius:50%; background:#0f0f0f; border:2px solid #fff; display:grid; place-items:center; color:#fff; font-weight:900; font-size:19px; flex:none; }
+  .ytcn{ color:#f1f1f1; font-weight:600; font-size:19px; line-height:1.15; }
+  .ytcn small{ display:block; color:#aaa; font-weight:400; font-size:15px; margin-top:3px; }
+  .ytsub{ background:#fff; color:#0f0f0f; border-radius:999px; padding:11px 22px; font-weight:700; font-size:17px; }
+  .ytacts{ margin-left:auto; display:flex; gap:10px; }
+  .ytpill{ background:#272727; color:#f1f1f1; border-radius:999px; padding:11px 19px; font-size:17px; white-space:nowrap; }
+
+  /* live badge + lower-third (at original zócalo height) */
+  .slive{ position:absolute; top:16px; left:16px; display:inline-flex; align-items:center; gap:8px;
+    padding:7px 14px; border-radius:6px; background:#ff0033; color:#fff;
+    font-family:var(--sans); font-size:16px; font-weight:700; letter-spacing:.04em; }
+  .slive .d{ width:8px; height:8px; border-radius:50%; background:#fff; }
+  .lower3{ position:absolute; left:12.5%; right:4%; bottom:4.5%; display:flex; align-items:stretch;
+    border-radius:11px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  .lower3 .l3logo{ display:flex; align-items:center; gap:8px; padding:0 20px; background:var(--pink);
+    color:#fff; font-weight:800; font-size:22px; letter-spacing:-.03em; white-space:nowrap; }
+  .lower3 .l3logo .dot{ width:11px; height:11px; border-radius:50%; background:#fff; }
+  .lower3 .l3head{ flex:1; display:flex; align-items:center; padding:13px 22px;
+    background:rgba(13,13,13,.93); color:#fff; font-size:21px; font-weight:500; letter-spacing:-.01em; line-height:1.15; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="image-slot.js"></script>
+<script src="deck-stage.js"></script>
+<script type="text/babel" src="ads.jsx"></script>
+<script type="text/babel" src="marketing.jsx"></script>
+<script type="text/babel" src="paid-ads.jsx"></script>
+<script type="text/babel" src="earned-1.jsx"></script>
+<script type="text/babel" src="earned-2.jsx"></script>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- ============ 01 · PORTADA ============ -->
+  <section data-screen-label="01 Portada">
+    <div class="slide slide--center">
+      <div class="marquee" style="top:0;">
+        <div class="track">
+          <span>◆ Coldplay · 14 jun · River</span><span>◆ Bresh Invierno · 5 jul · Niceto</span>
+          <span>◆ Tini Tour · 21 may · Córdoba</span><span>◆ Duki · 19 jul · Movistar</span>
+          <span>◆ Festival de Jazz · 3 ago · Usina</span><span>◆ Feria del Vino · 28 jun · Palermo</span>
+          <span>◆ Coldplay · 14 jun · River</span><span>◆ Bresh Invierno · 5 jul · Niceto</span>
+          <span>◆ Tini Tour · 21 may · Córdoba</span><span>◆ Duki · 19 jul · Movistar</span>
+          <span>◆ Festival de Jazz · 3 ago · Usina</span><span>◆ Feria del Vino · 28 jun · Palermo</span>
+        </div>
+      </div>
+      <div class="glow" style="width:760px;height:760px;background:var(--pink);opacity:.16;top:120px;left:-160px;"></div>
+      <div class="glow" style="width:820px;height:820px;background:var(--cyan);opacity:.07;bottom:-260px;right:-220px;"></div>
+
+      <div style="display:flex; align-items:center; gap:90px; position:relative; z-index:2;">
+        <div style="flex:1;">
+          <div class="kick">Trabajo Final · Marketing Digital 2026</div>
+          <div style="margin-top:34px; display:flex; align-items:center; gap:24px; font-weight:900; letter-spacing:-.05em; font-size:148px; line-height:.9;">
+            <span style="width:46px;height:46px;border-radius:50%;background:var(--pink);display:inline-block;"></span>eventify
+          </div>
+          <div class="h2" style="margin-top:30px;">Enterate <span class="pink">primero.</span></div>
+          <div class="lead" style="margin-top:30px; max-width:760px;">
+            La plataforma inteligente que centraliza eventos y experiencias, y te avisa antes de que se agoten las entradas.
+          </div>
+          <div style="margin-top:48px;">
+            <div style="font-family:var(--mono); font-size:18px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); margin-bottom:18px;">Grupo 7 · Integrantes</div>
+            <div style="display:flex; gap:14px; flex-wrap:wrap; max-width:760px;">
+              <span class="chip">Anna Abad</span>
+              <span class="chip">Felipe Casaux</span>
+              <span class="chip">Feliciano Ferrazzini</span>
+              <span class="chip">Ignacio Rodríguez</span>
+              <span class="chip">Lucas Alonso</span>
+            </div>
+          </div>
+        </div>
+        <div class="shot">
+          <div class="creative" data-comp="Ad2" data-w="1080" data-h="1920" data-rh="820"></div>
+        </div>
+      </div>
+      <div class="foot"><span>Eventify · Plataforma de descubrimiento de eventos</span><span>Grupo 7</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 · EL PROBLEMA ============ -->
+  <section data-screen-label="02 El problema">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">03 / 15</div>
+      <div style="display:flex; gap:90px; align-items:center; flex:1;">
+        <div style="flex:1.05;">
+          <div class="kick">// El problema</div>
+          <div class="h1" style="margin-top:30px;">Te enterás<br><span class="strike">tarde.</span></div>
+          <div class="lead" style="margin-top:54px; max-width:680px;">
+            La información de eventos vive fragmentada entre redes, ticketing, productoras y difusión dispersa. Para cuando llega, ya está agotado.
+          </div>
+        </div>
+        <div style="flex:.95; display:flex; flex-direction:column; gap:22px;">
+          <div class="panel" style="padding:38px 42px;">
+            <div class="num">01</div>
+            <div class="h3" style="font-size:46px; margin-top:14px;">Información fragmentada</div>
+            <div class="lead" style="font-size:25px; margin-top:14px;">Redes, ticketing, venues y canales de difusión, cada uno por su lado.</div>
+          </div>
+          <div class="panel" style="padding:38px 42px;">
+            <div class="num">02</div>
+            <div class="h3" style="font-size:46px; margin-top:14px;">Reacción tardía</div>
+            <div class="lead" style="font-size:25px; margin-top:14px;">Las preventas y entradas se agotan antes de que te enteres.</div>
+          </div>
+          <div class="panel" style="padding:38px 42px;">
+            <div class="num">03</div>
+            <div class="h3" style="font-size:46px; margin-top:14px;">Te lo perdés</div>
+            <div class="lead" style="font-size:25px; margin-top:14px;">Planes alineados con tus gustos que pasaron al lado tuyo.</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>El problema</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 04 · LA ENCUESTA ============ -->
+  <section data-screen-label="03 La encuesta">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">04 / 15</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Validación · Encuesta propia</div>
+          <div class="h2" style="margin-top:20px; font-size:74px;">El problema existe.</div>
+        </div>
+        <div class="lead" style="font-size:24px; max-width:480px; text-align:right; padding-bottom:6px;">
+          Encuestamos a <b style="color:var(--white)">51 personas</b> para validar el dolor que detectamos.
+        </div>
+      </div>
+
+      <div style="margin-top:34px; display:grid; grid-template-columns:repeat(3,1fr); gap:22px;">
+        <div class="panel stat"><div class="statn">82%</div><div class="statl">no pudo ir a un evento por enterarse tarde</div></div>
+        <div class="panel stat"><div class="statn">88%</div><div class="statl">siente que la información está dispersa</div></div>
+        <div class="panel stat" style="border-color:var(--pink);"><div class="statn">92%</div><div class="statl">usaría una plataforma como Eventify</div></div>
+      </div>
+
+      <div style="margin-top:24px; display:grid; grid-template-columns:1fr 1fr; gap:22px; flex:1;">
+        <div class="panel chart">
+          <div class="chart-t">Mayor frustración al buscar eventos</div>
+          <div class="bar"><span class="bl">Me entero tarde</span><div class="bt"><i style="--w:100%"></i></div><b class="bv">43%</b></div>
+          <div class="bar"><span class="bl">La info está dispersa</span><div class="bt"><i style="--w:77%"></i></div><b class="bv">33%</b></div>
+          <div class="bar"><span class="bl">No encuentro afines</span><div class="bt"><i style="--w:77%"></i></div><b class="bv">33%</b></div>
+          <div class="bar"><span class="bl">Las entradas se agotan</span><div class="bt"><i style="--w:59%"></i></div><b class="bv">25%</b></div>
+          <div class="bar"><span class="bl">No sé dónde buscar</span><div class="bt"><i style="--w:50%"></i></div><b class="bv">22%</b></div>
+        </div>
+        <div class="panel chart">
+          <div class="chart-t">Canal preferido para recibir alertas</div>
+          <div class="bar cy"><span class="bl">Feed en la app</span><div class="bt"><i style="--w:100%"></i></div><b class="bv">55%</b></div>
+          <div class="bar cy"><span class="bl">Notificación push</span><div class="bt"><i style="--w:29%"></i></div><b class="bv">16%</b></div>
+          <div class="bar cy"><span class="bl">Canal de WhatsApp</span><div class="bt"><i style="--w:29%"></i></div><b class="bv">16%</b></div>
+          <div class="bar cy"><span class="bl">Newsletter por email</span><div class="bt"><i style="--w:25%"></i></div><b class="bv">14%</b></div>
+          <div style="margin-top:18px; font-family:var(--mono); font-size:17px; letter-spacing:.06em; color:var(--dim);">
+            Valida nuestra estrategia multicanal de medios propios.
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Encuesta propia · 51 respuestas · may 2026</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 05 · LA SOLUCIÓN ============ -->
+  <section data-screen-label="04 La solución">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">05 / 15</div>
+      <div style="display:flex; gap:80px; flex:1; align-items:center;">
+        <div style="flex:1.1;">
+          <div class="kick">// La solución</div>
+          <div class="h2" style="margin-top:26px; max-width:780px;">
+            Centraliza lo que pasa.<br><span class="pink">Personaliza lo tuyo.</span>
+          </div>
+          <div style="margin-top:50px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; gap:24px; align-items:flex-start;">
+              <div class="num" style="font-size:26px; padding-top:6px;">A</div>
+              <div>
+                <div class="h3" style="font-size:42px;">Centraliza</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:24px; align-items:flex-start;">
+              <div class="num" style="font-size:26px; padding-top:6px;">B</div>
+              <div>
+                <div class="h3" style="font-size:42px;">Personaliza</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:24px; align-items:flex-start;">
+              <div class="num" style="font-size:26px; padding-top:6px;">C</div>
+              <div>
+                <div class="h3" style="font-size:42px;">Te avisa</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="shot">
+          <div class="creative" data-comp="Ad3" data-w="1080" data-h="1920" data-rh="800"></div>
+          <figcaption><b>Feed personalizado</b> · todos los eventos en un lugar</figcaption>
+        </div>
+      </div>
+      <div class="foot"><span>Propuesta de valor</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 06 · CÓMO FUNCIONA + WEB ============ -->
+  <section data-screen-label="05 Cómo funciona">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">06 / 15</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Cómo funciona el producto</div>
+        </div>
+        <div class="kpibar" style="padding-bottom:8px;">
+          <span class="kp">Fuentes</span><span class="pink">→</span><span class="kp">Algoritmo</span><span class="pink">→</span><span class="kp">Tu feed</span><span class="pink">→</span><span class="kp">Alertas</span>
+        </div>
+      </div>
+
+      <div style="margin-top:40px; display:flex; gap:48px; flex:1; align-items:center;">
+        <div style="flex:1.5;">
+          <div class="browser">
+            <div class="bbar">
+              <span class="bdot" style="background:#ff5f57;"></span><span class="bdot" style="background:#febc2e;"></span><span class="bdot" style="background:#28c840;"></span>
+              <span class="burl">eventify.app</span>
+            </div>
+            <iframe src="uploads/eventify.html" class="bframe" style="height:600px;" title="Sitio web de Eventify"></iframe>
+          </div>
+          <div style="margin-top:16px; font-family:var(--mono); font-size:17px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute);">
+            Sitio web propio · navegable en vivo
+          </div>
+        </div>
+        <div class="shot" style="flex:none;">
+          <div class="creative" data-comp="Ad4" data-w="1080" data-h="1920" data-rh="600"></div>
+          <figcaption><b>App</b> · alertas en tiempo real</figcaption>
+        </div>
+      </div>
+      <div class="foot"><span>El producto</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 07 · FODA ============ -->
+  <section data-screen-label="06 FODA">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">07 / 15</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Análisis FODA</div>
+        </div>
+      </div>
+
+      <div class="foda" style="margin-top:36px;">
+        <div class="panel q">
+          <div class="qh" style="color:var(--pink);"><span class="d" style="background:var(--pink);"></span>Fortalezas</div>
+          <ul>
+            <li>Propuesta de valor clara.</li>
+            <li>Algoritmo propio.</li>
+            <li>Estrategia multicanal.</li>
+            <li>Bajo costo digital.</li>
+          </ul>
+        </div>
+        <div class="panel q">
+          <div class="qh" style="color:var(--mute);"><span class="d" style="background:var(--mute);"></span>Debilidades</div>
+          <ul>
+            <li>Necesita masa crítica.</li>
+            <li>Depende de fuentes externas.</li>
+            <li>Mucha curaduría inicial.</li>
+            <li>Monetización temprana limitada.</li>
+          </ul>
+        </div>
+        <div class="panel q">
+          <div class="qh" style="color:var(--cyan);"><span class="d" style="background:var(--cyan);"></span>Oportunidades</div>
+          <ul>
+            <li>Mercado fragmentado.</li>
+            <li>Auge del video corto.</li>
+            <li>WhatsApp y email rinden más.</li>
+            <li>Alianzas con productoras.</li>
+          </ul>
+        </div>
+        <div class="panel q">
+          <div class="qh" style="color:#ffb020;"><span class="d" style="background:#ffb020;"></span>Amenazas</div>
+          <ul>
+            <li>Plataformas ya posicionadas.</li>
+            <li>Sube el costo de adquisición.</li>
+            <li>Rotación si no es relevante.</li>
+            <li>Una big tech podría copiarnos.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot"><span>FODA</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 08 · AUDIENCIAS ============ -->
+  <section data-screen-label="07 Audiencias">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">08 / 15</div>
+      <div class="kick">// Nuestra audiencia · 3 segmentos</div>
+      <div class="h2" style="margin-top:22px; font-size:78px;">Tres perfiles.</div>
+
+      <div style="margin-top:48px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; flex:1;">
+        <div class="panel" style="position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; padding:40px;">
+          <img src="uploads/feriavino.jpeg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;" />
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,17,23,.55),rgba(13,17,23,.94));"></div>
+          <div style="position:relative;">
+            <div class="num">25–50 años</div>
+            <div style="font-weight:850;font-size:42px;letter-spacing:-.025em;margin-top:12px;line-height:1.02;">Buscadores de experiencias</div>
+            <div class="lead" style="font-size:24px;margin-top:16px;">Ferias, arte, gastronomía y cultura. Valoran la curaduría y planificar con tiempo.</div>
+            <div style="margin-top:20px;font-style:italic;font-size:25px;color:var(--white);">“No quiero perderme lo que pasa cerca.”</div>
+          </div>
+        </div>
+        <div class="panel" style="position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; padding:40px;">
+          <img src="uploads/coldplay.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;" />
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,17,23,.55),rgba(13,17,23,.94));"></div>
+          <div style="position:relative;">
+            <div class="num">18–35 años</div>
+            <div style="font-weight:850;font-size:42px;letter-spacing:-.025em;margin-top:12px;line-height:1.02;">Fanáticos de los espectáculos</div>
+            <div class="lead" style="font-size:24px;margin-top:16px;">Recitales, festivales y stand up. Necesitan reaccionar rápido a preventas.</div>
+            <div style="margin-top:20px;font-style:italic;font-size:25px;color:var(--white);">“La entrada antes de que se agote.”</div>
+          </div>
+        </div>
+        <div class="panel" style="position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; padding:40px;">
+          <img src="uploads/bresh.jpeg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;" />
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,17,23,.55),rgba(13,17,23,.94));"></div>
+          <div style="position:relative;">
+            <div class="num">18–26 años</div>
+            <div style="font-weight:850;font-size:42px;letter-spacing:-.025em;margin-top:12px;line-height:1.02;">Cazadores de tendencias</div>
+            <div class="lead" style="font-size:24px;margin-top:16px;">Fiestas, electrónica y lo viral. Descubren por TikTok, Reels e influencers.</div>
+            <div style="margin-top:20px;font-style:italic;font-size:25px;color:var(--white);">“Estar donde hay que estar.”</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Audiencia</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 09 · BENCHMARK (tabla comparativa) ============ -->
+  <section data-screen-label="08 Benchmark">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Benchmark competitivo</div>
+          <div class="h2" style="margin-top:18px; font-size:72px;">Dónde juega Eventify.</div>
+        </div>
+        <div class="lead" style="font-size:24px; max-width:520px; text-align:right; padding-bottom:6px;">
+          El mercado está fragmentado: centralizan <b style="color:#fff">o</b> personalizan. Nadie hace las dos cosas bien.
+        </div>
+      </div>
+
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="me">Eventify<span class="role">Agregador + algoritmo</span></th>
+            <th>Ticketek<span class="role">Ticketing</span></th>
+            <th>IG / TikTok<span class="role">Redes sociales</span></th>
+            <th>Fever<span class="role">Descubrimiento</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Centraliza eventos de toda la ciudad</th>
+            <td class="me"><span class="yes">✓</span></td>
+            <td><span class="par">◐</span></td>
+            <td><span class="non">—</span></td>
+            <td><span class="par">◐</span></td>
+          </tr>
+          <tr>
+            <th>Recomienda según tus gustos</th>
+            <td class="me"><span class="yes">✓</span></td>
+            <td><span class="non">—</span></td>
+            <td><span class="par">◐</span></td>
+            <td><span class="ok">✓</span></td>
+          </tr>
+          <tr>
+            <th>Alertas en tiempo real · push · email · WhatsApp</th>
+            <td class="me"><span class="yes">✓</span></td>
+            <td><span class="par">◐</span></td>
+            <td><span class="non">—</span></td>
+            <td><span class="par">◐</span></td>
+          </tr>
+          <tr>
+            <th>Descubrís planes nuevos para vos</th>
+            <td class="me"><span class="yes">✓</span></td>
+            <td><span class="non">—</span></td>
+            <td><span class="ok">✓</span></td>
+            <td><span class="ok">✓</span></td>
+          </tr>
+          <tr>
+            <th>Comprás la entrada</th>
+            <td class="me"><span class="yes">✓</span></td>
+            <td><span class="ok">✓</span></td>
+            <td><span class="non">—</span></td>
+            <td><span class="ok">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="legend">
+        <span><b class="pink">✓</b> Sí</span>
+        <span><b class="mute">◐</b> Parcial</span>
+        <span><b class="mute">—</b> No</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11 · MEDIOS PROPIOS ============ -->
+  <section data-screen-label="09 Medios propios">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">11 / 15</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Estrategia de marketing digital · Medios propios</div>
+          <div class="h2" style="margin-top:18px; font-size:70px;">Contacto directo.</div>
+        </div>
+        <div class="kpibar" style="padding-bottom:8px;">
+          <span class="lbl">KPIs</span><span class="kp">Open Rate</span><span class="kp">Tiempo en app</span><span class="kp">Engagement</span>
+        </div>
+      </div>
+
+      <div style="margin-top:auto; margin-bottom:auto; display:flex; gap:24px; justify-content:center; align-items:flex-start;">
+        <div class="shot"><div class="creative" data-comp="IGFeed" data-w="1080" data-h="1920" data-rh="520"></div><figcaption><b>Instagram</b><br>@eventify</figcaption></div>
+        <div class="shot"><div class="creative" data-comp="TikTokProfile" data-w="1080" data-h="1920" data-rh="520"></div><figcaption><b>TikTok</b><br>@eventify</figcaption></div>
+        <div class="shot"><div class="creative" data-comp="Newsletter" data-w="1080" data-h="1920" data-rh="520"></div><figcaption><b>Newsletter</b><br>semanal</figcaption></div>
+        <div class="shot"><div class="creative" data-comp="WhatsAppChannel" data-w="1080" data-h="1920" data-rh="520"></div><figcaption><b>Canal de</b><br>WhatsApp</figcaption></div>
+        <div class="shot"><div class="creative" data-comp="PushNotif" data-w="1080" data-h="1920" data-rh="520"></div><figcaption><b>Push</b><br>personalizado</figcaption></div>
+      </div>
+      <div class="foot"><span>Medios propios · + sitio web</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 12 · MEDIOS PAGOS · META ============ -->
+  <section data-screen-label="10 Medios pagos · Meta">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">12 / 15</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Estrategia de marketing digital · Medios pagos</div>
+          <div class="h2" style="margin-top:18px; font-size:66px;">Tres campañas, un funnel.</div>
+        </div>
+        <div class="kpibar" style="padding-bottom:8px;">
+          <span class="lbl">KPIs</span><span class="kp">CTR</span><span class="kp">CPA</span><span class="kp">ROAS</span>
+        </div>
+      </div>
+
+      <div style="margin-top:auto; margin-bottom:auto; display:flex; gap:54px; justify-content:center; align-items:flex-start;">
+        <div class="shot">
+          <div class="creative" data-comp="MetaBrandingStory" data-w="1080" data-h="1920" data-rh="560"></div>
+          <figcaption><b>Branding</b> · Story<br>“Nunca más te enteres tarde”</figcaption>
+        </div>
+        <div class="shot">
+          <div class="creative" data-comp="MetaCarouselReconocimiento" data-w="1080" data-h="1350" data-rh="560"></div>
+          <figcaption><b>Reconocimiento</b> · Carrusel<br>“Todo lo que te gusta, en un lugar”</figcaption>
+        </div>
+        <div class="shot">
+          <div class="creative" data-comp="MetaPromoReel" data-w="1080" data-h="1920" data-rh="560"></div>
+          <figcaption><b>Promoción</b> · Reel<br>“Registrate gratis”</figcaption>
+        </div>
+      </div>
+      <div class="foot"><span>Medios pagos · Meta</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 13 · MEDIOS PAGOS · TIKTOK + GOOGLE ============ -->
+  <section data-screen-label="11 Medios pagos · TikTok + Google">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">13 / 15</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Estrategia de marketing digital · Medios pagos</div>
+          <div class="h2" style="margin-top:18px; font-size:66px;">Awareness y búsqueda.</div>
+        </div>
+        <div class="kpibar" style="padding-bottom:8px;">
+          <span class="lbl">KPIs</span><span class="kp">CTR</span><span class="kp">CPA</span><span class="kp">CAC</span>
+        </div>
+      </div>
+
+      <div style="margin-top:34px; display:grid; grid-template-columns:1fr 1fr; gap:56px; flex:1; align-items:center;">
+        <div>
+          <div class="num">TikTok Ads · video corto nativo</div>
+          <div class="lead" style="font-size:24px; margin-top:8px; max-width:560px;">Las dos piezas reales del carrusel, centradas en el pain point: enterarse tarde.</div>
+          <div style="margin-top:26px; display:flex; gap:34px;">
+            <div class="shot"><div class="vphone" style="width:281px;"><video src="uploads/tiktok-ad-1.mp4" autoplay muted loop playsinline controls preload="metadata"></video></div><figcaption><b>Ad 01</b> · Enterate primero</figcaption></div>
+            <div class="shot"><div class="vphone" style="width:281px;"><video src="uploads/tiktok-ad-2.mp4" autoplay muted loop playsinline controls preload="metadata"></video></div><figcaption><b>Ad 02</b> · La app te avisa</figcaption></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:30px; align-items:center;">
+          <div class="creative" data-comp="GoogleSearchAd" data-w="1080" data-h="1920" data-rh="700" style="flex:none;"></div>
+          <div style="flex:1;">
+            <div class="num">Google Ads · intención activa</div>
+            <div class="lead" style="font-size:24px; margin-top:10px;">Captamos a quien ya está buscando un plan.</div>
+            <div style="margin-top:22px; display:flex; flex-wrap:wrap; gap:10px;">
+              <span class="tag">“qué hacer este finde”</span>
+              <span class="tag">“recitales en Buenos Aires”</span>
+              <span class="tag">“eventos hoy”</span>
+              <span class="tag">“planes cerca mío”</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Medios pagos · TikTok + Google</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ INFLUENCERS ============ -->
+  <section data-screen-label="12 Influencers">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Medios pagos · Influencers</div>
+          <div class="h2" style="margin-top:18px; font-size:66px;">Quiénes nos representan.</div>
+        </div>
+      </div>
+
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:40px;">
+      <div class="infgrp">
+        <div class="infh"><span class="t">Micro influencers</span><span class="s">Nicho · alta cercanía y engagement</span></div>
+        <div class="infrow">
+          <div class="infc">
+            <div class="ph"><img src="uploads/rama-y-lula.jpeg" alt="Rama y Lula" /></div>
+            <div class="meta"><div class="nm">Rama y Lula</div><div class="rl"><span class="dt" style="background:var(--cyan);"></span>Buscadores de experiencias</div></div>
+          </div>
+          <div class="infc">
+            <div class="ph"><img src="uploads/nacho-elizalde.jpg" alt="Nacho Elizalde" /></div>
+            <div class="meta"><div class="nm">Nacho Elizalde</div><div class="rl"><span class="dt" style="background:var(--pink);"></span>Fanáticos de los espectáculos</div></div>
+          </div>
+          <div class="infc">
+            <div class="ph"><img src="uploads/lizard.jpeg" alt="Lizard" /></div>
+            <div class="meta"><div class="nm">Lizard</div><div class="rl"><span class="dt" style="background:#ffb020;"></span>Lifestyle y salidas</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="infgrp">
+        <div class="infh"><span class="t">Macro influencers</span><span class="s">Alcance masivo · awareness de marca</span></div>
+        <div class="infrow">
+          <div class="infc">
+            <div class="ph"><img src="uploads/nati-jota.webp" alt="Nati Jota" /></div>
+            <div class="meta"><div class="nm">Nati Jota</div><div class="rl"><span class="dt" style="background:var(--cyan);"></span>Buscadores de experiencias</div></div>
+          </div>
+          <div class="infc">
+            <div class="ph"><img src="uploads/nico-ochiatto.avif" alt="Nicolás Occhiato" /></div>
+            <div class="meta"><div class="nm">Nicolás Occhiato</div><div class="rl"><span class="dt" style="background:var(--pink);"></span>Fanáticos de los espectáculos</div></div>
+          </div>
+          <div class="infc">
+            <div class="ph"><img src="uploads/zaira-nara.webp" alt="Zaira Nara" /></div>
+            <div class="meta"><div class="nm">Zaira Nara</div><div class="rl"><span class="dt" style="background:#ffb020;"></span>Lifestyle y salidas</div></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STREAMING ============ -->
+  <section data-screen-label="13 Streaming">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Medios pagos · Streaming</div>
+          <div class="h2" style="margin-top:18px; font-size:66px;">Publicidad en streaming.</div>
+        </div>
+        <div class="kpibar" style="padding-bottom:8px;">
+          <span class="lbl">KPIs</span><span class="kp">Alcance</span><span class="kp">Menciones</span><span class="kp">Tráfico</span>
+        </div>
+      </div>
+
+      <div style="margin-top:30px; display:grid; grid-template-columns:920px 1fr; gap:56px; flex:1; align-items:center;">
+        <div class="yt">
+          <div class="ytbar">
+            <div class="ytbrand"><span class="ytplay"></span>YouTube</div>
+            <div class="ytsearch"><span>nadie dice nada · en vivo</span><span class="mag"></span></div>
+          </div>
+          <div class="ytplayer">
+            <img src="uploads/streaming-eventify.png" alt="Nadie Dice Nada · Luzu TV con auspicio de Eventify" />
+            <div class="slive"><span class="d"></span>EN VIVO</div>
+            <div class="lower3">
+              <div class="l3logo"><span class="dot"></span>eventify</div>
+              <div class="l3head">Enterate primero — todos los eventos de la ciudad, en una app.</div>
+            </div>
+          </div>
+          <div class="ytmeta">
+            <div class="yttitle">NADIE DICE NADA — Programa completo en vivo</div>
+            <div class="ytchanrow">
+              <div class="ytava">L</div>
+              <div class="ytcn">LUZU TV<small>2,1 M de suscriptores</small></div>
+              <div class="ytsub">Suscribirse</div>
+              <div class="ytacts">
+                <span class="ytpill">Me gusta · 18 mil</span>
+                <span class="ytpill">Compartir</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="kick" style="font-size:20px;">// Por qué streaming</div>
+          <div style="margin-top:32px; display:flex; flex-direction:column; gap:30px;">
+            <div style="display:flex; align-items:center; gap:18px;">
+              <span style="width:14px; height:14px; border-radius:50%; background:var(--pink); flex:none;"></span>
+              <span style="font-size:34px; font-weight:800; letter-spacing:-.025em;">Mención en vivo</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:18px;">
+              <span style="width:14px; height:14px; border-radius:50%; background:var(--pink); flex:none;"></span>
+              <span style="font-size:34px; font-weight:800; letter-spacing:-.025em;">Zócalo de marca</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:18px;">
+              <span style="width:14px; height:14px; border-radius:50%; background:var(--pink); flex:none;"></span>
+              <span style="font-size:34px; font-weight:800; letter-spacing:-.025em;">Audiencia afín</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 14 · MEDIOS GANADOS ============ -->
+  <section data-screen-label="14 Medios ganados">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div class="snum">14 / 15</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Medios ganados</div>
+          <div class="h2" style="margin-top:18px; font-size:66px;">La comunidad nos recomienda.</div>
+        </div>
+        <div class="kpibar" style="padding-bottom:8px;">
+          <span class="lbl">KPIs</span><span class="kp">Shares / UGC</span><span class="kp">Engagement</span><span class="kp">Referidos</span>
+        </div>
+      </div>
+
+      <div style="margin-top:22px; display:flex; gap:12px; align-items:center; font-family:var(--mono); font-size:20px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); flex-wrap:wrap;">
+        <span>Descubre</span><span class="pink">→</span><span>Asiste</span><span class="pink">→</span><span>Comparte</span><span class="pink">→</span><span>Atrae nuevos usuarios</span>
+      </div>
+
+      <div style="margin-top:auto; margin-bottom:auto; display:flex; gap:48px; justify-content:center; align-items:flex-start;">
+        <div class="shot"><div class="creative" data-comp="ReferralScreen" data-w="1080" data-h="1920" data-rh="540"></div><figcaption><b>Programa de referidos</b><br>invitá y ganá acceso anticipado</figcaption></div>
+        <div class="shot"><div class="creative" data-comp="UGCCollage" data-w="1080" data-h="1920" data-rh="540"></div><figcaption><b>Contenido de usuarios</b><br>“Descubierto con Eventify”</figcaption></div>
+        <div class="shot"><div class="creative" data-comp="InfluencerMention" data-w="1080" data-h="1920" data-rh="540"></div><figcaption><b>Menciones orgánicas</b><br>influencers de lifestyle</figcaption></div>
+      </div>
+      <div class="foot"><span>Medios ganados</span><span>Eventify · MKT Digital 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ OBJETIVOS ============ -->
+  <section data-screen-label="15 Objetivos">
+    <div class="slide">
+      <div class="mark"><span class="dot"></span>eventify</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="kick">// Objetivos de marca</div>
+          <div class="h2" style="margin-top:18px; font-size:72px;">Hacia dónde vamos.</div>
+        </div>
+      </div>
+
+      <div class="obj">
+        <div class="panel col short">
+          <div class="ch"><span class="n cyan">0–12 meses</span><span class="h">Corto plazo</span></div>
+          <ul>
+            <li>Lanzar la app en Buenos Aires.</li>
+            <li>Alcanzar una <b>masa crítica</b> de usuarios.</li>
+            <li>Instalar la marca y construir comunidad.</li>
+            <li>Validar el algoritmo de recomendación.</li>
+          </ul>
+        </div>
+        <div class="panel col long" style="border-color:var(--pink); background:var(--pinkSoft);">
+          <div class="ch"><span class="n pink">1–3 años</span><span class="h">Largo plazo</span></div>
+          <ul>
+            <li>Ser la <b>plataforma líder</b> en Argentina.</li>
+            <li>Expandirnos a la región.</li>
+            <li>Monetizar la plataforma.</li>
+            <li>Fidelizar a los usuarios.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 15 · CIERRE ============ -->
+  <section data-screen-label="16 Cierre">
+    <div class="slide slide--center">
+      <div class="glow" style="width:820px;height:820px;background:var(--pink);opacity:.14;top:-160px;right:-160px;"></div>
+      <div style="position:relative; z-index:2;">
+        <div class="kick">// En resumen</div>
+        <div class="h1" style="margin-top:28px; font-size:138px;">El descubrimiento<br>de eventos,<br><span class="pink">personalizado.</span></div>
+        <div class="lead" style="margin-top:46px; font-size:32px; max-width:1020px;">
+          Validamos el problema, definimos la audiencia y activamos medios propios, pagos y ganados para cubrir todo el funnel.
+        </div>
+        <div style="margin-top:54px; display:flex; align-items:center; gap:28px;">
+          <div style="display:inline-flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em;font-size:40px;">
+            <span style="width:18px;height:18px;border-radius:50%;background:var(--pink);"></span>eventify
+          </div>
+          <div style="width:1px;height:42px;background:var(--line);"></div>
+          <div class="lead" style="font-size:24px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;">Gracias · Grupo 7</div>
+        </div>
+      </div>
+      <div class="foot"><span>Trabajo Final · Marketing Digital 2026</span><span>Enterate primero</span></div>
+    </div>
+  </section>
+
+</deck-stage>
+
+<script src="deck-mounts.js"></script>
+
+<!-- auto-retry transient image load failures (deck loads many images at once) -->
+<script>
+(function(){
+  function retry(img){
+    var n = +(img.dataset.retry || 0);
+    if (n >= 3) return;
+    img.dataset.retry = n + 1;
+    var base = (img.getAttribute('src') || '').split('?')[0];
+    if (!base || base.indexOf('data:') === 0) return;
+    setTimeout(function(){ img.src = base + '?r=' + n; }, 350 * (n + 1));
+  }
+  // image error events don't bubble — listen in the capture phase
+  document.addEventListener('error', function(e){
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && (t.naturalWidth === 0)) retry(t);
+  }, true);
+})();
+</script>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="#0D1117"/>
+    <circle cx="34" cy="50" r="9" fill="#FF4D6F"/>
+    <rect x="48" y="45" width="30" height="10" rx="5" fill="#F5F5F7"/>
+  </svg>
+</template>
+</body>
+</html>
